@@ -53,25 +53,33 @@ public final class SkyPackLoader {
     public static SkyLayer[] loadFromPack(ResourceOpener opener, TextureUploader uploader) {
         String[] roots = {
             "optifine/sky/world0/",
-            "mcpatcher/sky/world0/",
-            "assets/minecraft/optifine/sky/world0/",
-            "assets/minecraft/mcpatcher/sky/world0/"
+            "mcpatcher/sky/world0/"
         };
+        List<String> propNames = new ArrayList<>();
+        propNames.add("sky.properties");
+        propNames.add("day.properties");
+        propNames.add("night.properties");
+        for (int i = 0; i < 64; i++) {
+            propNames.add("sky" + i + ".properties");
+            propNames.add("sky_" + i + ".properties");
+        }
+
         List<SkyLayer> out = new ArrayList<>();
         for (String root : roots) {
-            for (int i = 0; i < 64; i++) {
-                String propPath = root + "sky" + i + ".properties";
+            for (String propName : propNames) {
+                String propPath = root + propName;
                 try (InputStream in = opener.open(propPath)) {
                     if (in == null) {
                         continue;
                     }
                     Properties p = new Properties();
                     p.load(in);
-                    String src = p.getProperty("source", "./sky" + i + ".png");
+                    String baseName = propName.substring(0, propName.length() - ".properties".length());
+                    String src = p.getProperty("source", "./" + baseName + ".png");
                     String texPath = resolvePath(root, src);
                     int texId = uploader.uploadWithMipmaps(texPath);
                     if (texId == 0) {
-                        texId = uploader.uploadWithMipmaps(root + "sky" + i + ".png");
+                        texId = uploader.uploadWithMipmaps(root + baseName + ".png");
                     }
                     if (texId == 0) {
                         System.out.println("[FastSky] No se pudo cargar textura: " + texPath);
@@ -86,7 +94,19 @@ public final class SkyPackLoader {
                     float speed = Float.parseFloat(p.getProperty("speed", "1.0").trim());
                     float[] axis = parseAxis(p.getProperty("axis", "0.0 0.0 1.0"));
                     out.add(new SkyLayer(texId, sIn, eIn, sOut, eOut, blend, rotate, speed, axis[0], axis[1], axis[2]));
+                    System.out.println("[FastSky] Capa cargada: " + propPath + " -> " + texPath);
                 } catch (Exception ignored) {
+                }
+            }
+            if (out.isEmpty()) {
+                String[] directPngs = { "sky.png", "sky0.png", "sky1.png", "sky2.png", "day.png", "night.png" };
+                for (String png : directPngs) {
+                    int texId = uploader.uploadWithMipmaps(root + png);
+                    if (texId != 0) {
+                        out.add(new SkyLayer(texId, -1, -1, -1, -1, 0, false, 1.0f, 0f, 0f, 1f));
+                        System.out.println("[FastSky] PNG directo cargado: " + root + png);
+                        break;
+                    }
                 }
             }
             if (!out.isEmpty()) {
