@@ -53,7 +53,9 @@ public final class SkyPackLoader {
     public static SkyLayer[] loadFromPack(ResourceOpener opener, TextureUploader uploader) {
         String[] roots = {
             "optifine/sky/world0/",
-            "mcpatcher/sky/world0/"
+            "mcpatcher/sky/world0/",
+            "assets/minecraft/optifine/sky/world0/",
+            "assets/minecraft/mcpatcher/sky/world0/"
         };
         List<SkyLayer> out = new ArrayList<>();
         for (String root : roots) {
@@ -69,6 +71,10 @@ public final class SkyPackLoader {
                     String texPath = resolvePath(root, src);
                     int texId = uploader.uploadWithMipmaps(texPath);
                     if (texId == 0) {
+                        texId = uploader.uploadWithMipmaps(root + "sky" + i + ".png");
+                    }
+                    if (texId == 0) {
+                        System.out.println("[FastSky] No se pudo cargar textura: " + texPath);
                         continue;
                     }
                     int sIn = parseTicks(p.getProperty("startFadeIn"));
@@ -87,6 +93,7 @@ public final class SkyPackLoader {
                 break;
             }
         }
+        System.out.println("[FastSky] Capas cargadas: " + out.size());
         return out.toArray(new SkyLayer[0]);
     }
 
@@ -124,11 +131,17 @@ public final class SkyPackLoader {
     }
 
     private static String resolvePath(String root, String src) {
-        String clean = src.trim();
+        String clean = src.trim().replace('\\', '/');
         if (clean.startsWith("./")) {
             return root + clean.substring(2);
         }
-        return clean.startsWith("/") ? clean.substring(1) : root + clean;
+        if (clean.startsWith("/")) {
+            return clean.substring(1);
+        }
+        if (clean.startsWith("optifine/") || clean.startsWith("mcpatcher/") || clean.startsWith("assets/")) {
+            return clean;
+        }
+        return root + clean;
     }
 
     private static boolean inRange(int t, int a, int b) {
