@@ -4,19 +4,17 @@ import com.fastsky.FastSkyBootstrap;
 import java.io.InputStream;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.world.WorldRenderer;
+import net.minecraft.client.render.GameRenderer;
 import net.minecraft.resource.Identifier;
-import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(WorldRenderer.class)
+@Mixin(GameRenderer.class)
 public class SkyRenderMixin {
     @Shadow
-    @Final
     private Minecraft minecraft;
 
     private InputStream fastsky$open(String path) {
@@ -36,20 +34,13 @@ public class SkyRenderMixin {
         }
     }
 
-    @Inject(method = "reload", at = @At("TAIL"))
-    private void fastsky$onReload(CallbackInfo ci) {
-        FastSkyBootstrap.reload(this::fastsky$open);
-    }
-
-    @Inject(method = "renderSky(FI)V", at = @At("HEAD"), cancellable = true)
-    private void fastsky$renderFastSky(float tickDelta, int anaglyphFilter, CallbackInfo ci) {
-        if (this.minecraft.world != null) {
+    @Inject(method = "renderWorld(FJ)V", at = @At("RETURN"))
+    private void fastsky$renderAfterWorld(float tickDelta, long limitTime, CallbackInfo ci) {
+        if (this.minecraft != null && this.minecraft.world != null) {
             int key = System.identityHashCode(this.minecraft.getResourceManager());
             FastSkyBootstrap.ensureLoaded(key, this::fastsky$open);
             int timeOfDay = (int) (this.minecraft.world.getTimeOfDay() % 24000L);
-            if (FastSkyBootstrap.draw(timeOfDay, tickDelta)) {
-                ci.cancel();
-            }
+            FastSkyBootstrap.draw(timeOfDay, tickDelta);
         }
     }
 }
