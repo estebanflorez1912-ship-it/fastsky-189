@@ -6,9 +6,12 @@ import org.apache.logging.log4j.Logger;
 
 public final class FastSkyMod implements ClientModInitializer {
     private static final Logger LOGGER = LogManager.getLogger("FastSky");
+    public static FastSkyConfig config;
 
     @Override
     public void onInitializeClient() {
-        LOGGER.info("FastSky iniciado correctamente en cliente 1.8.9");
+        config = new FastSkyConfig();
+        config.initialize();
+        LOGGER.info("FastSky registrado en OneConfig");
     }
 }
