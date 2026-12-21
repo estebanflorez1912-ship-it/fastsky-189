@@ -1,6 +1,8 @@
 package com.fastsky.mixin;
 
 import com.fastsky.FastSkyBootstrap;
+import java.io.InputStream;
+import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.render.world.WorldRenderer;
 import net.minecraft.resource.Identifier;
@@ -21,7 +23,16 @@ public class SkyRenderMixin {
     private void fastsky$onReload(CallbackInfo ci) {
         FastSkyBootstrap.reload(path -> {
             try {
-                return this.minecraft.getResourceManager().getResource(new Identifier(path)).getInputStream();
+                Object resource = this.minecraft.getResourceManager().getResource(new Identifier(path));
+                if (resource == null) {
+                    return null;
+                }
+                for (Method m : resource.getClass().getMethods()) {
+                    if (m.getParameterCount() == 0 && InputStream.class.isAssignableFrom(m.getReturnType())) {
+                        return (InputStream) m.invoke(resource);
+                    }
+                }
+                return null;
             } catch (Exception e) {
                 return null;
             }
