@@ -30,7 +30,6 @@ dependencies {
 	}
 }
 
-
 processResources {
 	inputs.property 'version', version
 
@@ -41,15 +40,14 @@ processResources {
 
 tasks.withType(JavaCompile).configureEach {
 	it.options.encoding = 'UTF-8'
-	it.options.release = 8
+	it.options.release = 25
 }
 
 java {
-	sourceCompatibility = JavaVersion.VERSION_21
-	targetCompatibility = JavaVersion.VERSION_21
+	sourceCompatibility = JavaVersion.VERSION_25
+	targetCompatibility = JavaVersion.VERSION_25
 	withSourcesJar()
 }
-
 
 jar {
 	from('LICENSE') {
@@ -66,3 +64,4 @@ publishing {
 	repositories {
 	}
 }
+
