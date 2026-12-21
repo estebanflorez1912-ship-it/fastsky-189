@@ -101,7 +101,7 @@ public final class FastSkyBootstrap {
     }
 
     public static boolean draw(int timeOfDay, float partialTicks) {
-        if (activeLayers.length == 0) {
+        if (!FastSkyConfig.enabled || activeLayers.length == 0) {
             return false;
         }
         UltraSkyPass.render(activeLayers, timeOfDay, partialTicks);
@@ -141,4 +141,3 @@ public final class FastSkyBootstrap {
         return id;
     }
 }
-
