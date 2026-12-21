@@ -11,7 +11,9 @@ version = "${project.version}+mc${project.minecraft_version}"
 group = project.maven_group
 
 repositories {
-	maven { url 'https://polyfrost.org' }
+	maven {
+		url = uri("https://" + "repo." + "polyfrost.org" + "/releases")
+	}
 }
 
 dependencies {
