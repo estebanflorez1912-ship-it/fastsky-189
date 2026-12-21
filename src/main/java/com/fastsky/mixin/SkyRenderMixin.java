@@ -19,32 +19,37 @@ public class SkyRenderMixin {
     @Final
     private Minecraft minecraft;
 
-    @Inject(method = "reload", at = @At("TAIL"))
-    private void fastsky$onReload(CallbackInfo ci) {
-        FastSkyBootstrap.reload(path -> {
-            try {
-                Object resource = this.minecraft.getResourceManager().getResource(new Identifier(path));
-                if (resource == null) {
-                    return null;
-                }
-                for (Method m : resource.getClass().getMethods()) {
-                    if (m.getParameterCount() == 0 && InputStream.class.isAssignableFrom(m.getReturnType())) {
-                        return (InputStream) m.invoke(resource);
-                    }
-                }
-                return null;
-            } catch (Exception e) {
+    private InputStream fastsky$open(String path) {
+        try {
+            Object resource = this.minecraft.getResourceManager().getResource(new Identifier(path));
+            if (resource == null) {
                 return null;
             }
-        });
+            for (Method m : resource.getClass().getMethods()) {
+                if (m.getParameterCount() == 0 && InputStream.class.isAssignableFrom(m.getReturnType())) {
+                    return (InputStream) m.invoke(resource);
+                }
+            }
+            return null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    @Inject(method = "reload", at = @At("TAIL"))
+    private void fastsky$onReload(CallbackInfo ci) {
+        FastSkyBootstrap.reload(this::fastsky$open);
     }
 
     @Inject(method = "renderSky(FI)V", at = @At("HEAD"), cancellable = true)
     private void fastsky$renderFastSky(float tickDelta, int anaglyphFilter, CallbackInfo ci) {
         if (this.minecraft.world != null) {
+            int key = System.identityHashCode(this.minecraft.getResourceManager());
+            FastSkyBootstrap.ensureLoaded(key, this::fastsky$open);
             int timeOfDay = (int) (this.minecraft.world.getTimeOfDay() % 24000L);
-            FastSkyBootstrap.draw(timeOfDay, tickDelta);
-            ci.cancel();
+            if (FastSkyBootstrap.draw(timeOfDay, tickDelta)) {
+                ci.cancel();
+            }
         }
     }
 }
