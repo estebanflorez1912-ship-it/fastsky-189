@@ -11,11 +11,8 @@ version = "${project.version}+mc${project.minecraft_version}"
 group = project.maven_group
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	maven { url 'https://polyfrost.org' }
+	maven { url 'https://polyfrost.org' }
 }
 
 dependencies {
@@ -25,7 +22,9 @@ dependencies {
 	mappings ploceus.featherMappings(project.feather_build)
 
 	ploceus.dependOsl(project.osl_version)
+	modCompileOnly "org.polyfrost.oneconfig:1.8.9-ornithe:1.6.1"
 }
+
 
 processResources {
 	inputs.property 'version', version
