@@ -13,6 +13,7 @@ import org.lwjgl.opengl.GL20;
 public final class FastSkyBootstrap {
     private static boolean initialized = false;
     private static SkyPackLoader.SkyLayer[] activeLayers = new SkyPackLoader.SkyLayer[0];
+    private static int lastReloadKey = 0;
 
     private static final String VERT_SRC =
         "#version 120\n" +
@@ -72,6 +73,14 @@ public final class FastSkyBootstrap {
         UltraSkyPass.init(program, buildCubeVbo());
     }
 
+    public static void ensureLoaded(int reloadKey, SkyPackLoader.ResourceOpener opener) {
+        if (initialized && reloadKey == lastReloadKey) {
+            return;
+        }
+        lastReloadKey = reloadKey;
+        reload(opener);
+    }
+
     public static void reload(SkyPackLoader.ResourceOpener opener) {
         ensureInit();
         for (SkyPackLoader.SkyLayer layer : activeLayers) {
@@ -80,7 +89,8 @@ public final class FastSkyBootstrap {
             }
         }
         activeLayers = SkyPackLoader.loadFromPack(opener, path -> {
-            try (InputStream in = opener.open(path)) {
+            String normalized = path.replace('\\', '/').toLowerCase();
+            try (InputStream in = opener.open(normalized)) {
                 if (in == null) {
                     return 0;
                 }
@@ -93,11 +103,12 @@ public final class FastSkyBootstrap {
         UltraSkyPass.invalidateCache();
     }
 
-    public static void draw(int timeOfDay, float partialTicks) {
+    public static boolean draw(int timeOfDay, float partialTicks) {
         if (activeLayers.length == 0) {
-            return;
+            return false;
         }
         UltraSkyPass.render(activeLayers, timeOfDay, partialTicks);
+        return true;
     }
 
     private static int compile(int type, String src) {
