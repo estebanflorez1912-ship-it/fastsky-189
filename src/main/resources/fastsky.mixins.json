@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.fastsky.mixin",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "SkyRenderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
