@@ -79,6 +79,10 @@ public final class UltraSkyPass {
         float rot0 = rotate0 ? angleBase * speed0 : 0f;
         float rot1 = rotate1 ? angleBase * speed1 : 0f;
 
+        boolean wasCull = GL11.glIsEnabled(GL11.GL_CULL_FACE);
+        boolean wasFog = GL11.glIsEnabled(GL11.GL_FOG);
+        GL11.glDisable(GL11.GL_CULL_FACE);
+        GL11.glDisable(GL11.GL_FOG);
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glDepthMask(false);
         GL11.glDepthFunc(GL11.GL_LEQUAL);
@@ -115,5 +119,11 @@ public final class UltraSkyPass {
 
         GL11.glDepthFunc(GL11.GL_LESS);
         GL11.glDepthMask(true);
+        if (wasFog) {
+            GL11.glEnable(GL11.GL_FOG);
+        }
+        if (wasCull) {
+            GL11.glEnable(GL11.GL_CULL_FACE);
+        }
     }
 }
