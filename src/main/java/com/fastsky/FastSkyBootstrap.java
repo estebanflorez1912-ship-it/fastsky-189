@@ -17,18 +17,17 @@ public final class FastSkyBootstrap {
 
     private static final String VERT_SRC =
         "#version 120\n" +
-        "attribute vec3 aPos;\n" +
-        "attribute vec2 aUv;\n" +
         "uniform float uRot0;\n" +
         "uniform float uRot1;\n" +
         "varying vec2 vUv0;\n" +
         "varying vec2 vUv1;\n" +
         "void main() {\n" +
-        "    vUv0 = aUv;\n" +
-        "    vUv1 = aUv;\n" +
+        "    vUv0 = gl_MultiTexCoord0.xy;\n" +
+        "    vUv1 = gl_MultiTexCoord0.xy;\n" +
         "    float c = cos(uRot0);\n" +
         "    float s = sin(uRot0);\n" +
-        "    vec3 rotated = vec3(aPos.x * c - aPos.z * s, aPos.y, aPos.x * s + aPos.z * c);\n" +
+        "    vec3 p = gl_Vertex.xyz;\n" +
+        "    vec3 rotated = vec3(p.x * c - p.z * s, p.y, p.x * s + p.z * c);\n" +
         "    vec4 clip = gl_ProjectionMatrix * mat4(mat3(gl_ModelViewMatrix)) * vec4(rotated, 1.0);\n" +
         "    gl_Position = clip.xyww;\n" +
         "}\n";
@@ -65,8 +64,6 @@ public final class FastSkyBootstrap {
         int program = GL20.glCreateProgram();
         GL20.glAttachShader(program, vs);
         GL20.glAttachShader(program, fs);
-        GL20.glBindAttribLocation(program, 0, "aPos");
-        GL20.glBindAttribLocation(program, 1, "aUv");
         GL20.glLinkProgram(program);
         GL20.glDeleteShader(vs);
         GL20.glDeleteShader(fs);
@@ -144,3 +141,4 @@ public final class FastSkyBootstrap {
         return id;
     }
 }
+
