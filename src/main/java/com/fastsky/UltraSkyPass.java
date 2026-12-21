@@ -9,7 +9,8 @@ public final class UltraSkyPass {
     private static int cachedTick = Integer.MIN_VALUE;
     private static int tex0, tex1, blend1;
     private static float alpha0, alpha1;
-    private static float rot0, rot1;
+    private static float speed0, speed1;
+    private static boolean rotate0, rotate1;
 
     private static int programId, vboId;
     private static int uTex0, uTex1, uAlpha0, uAlpha1, uBlend1, uRot0, uRot1;
@@ -46,7 +47,10 @@ public final class UltraSkyPass {
             alpha0 = 0f;
             alpha1 = 0f;
             blend1 = 2;
-            float angleBase = ((timeOfDay + partialTicks) / 24000f) * 6.2831855f;
+            rotate0 = false;
+            rotate1 = false;
+            speed0 = 0f;
+            speed1 = 0f;
             for (SkyPackLoader.SkyLayer layer : layers) {
                 float a = layer.alphaAt(timeOfDay);
                 if (a <= 0.001f) {
@@ -55,12 +59,14 @@ public final class UltraSkyPass {
                 if (tex0 == 0) {
                     tex0 = layer.textureId;
                     alpha0 = a;
-                    rot0 = layer.rotate ? angleBase * layer.speed : 0f;
+                    rotate0 = layer.rotate;
+                    speed0 = layer.speed;
                 } else {
                     tex1 = layer.textureId;
                     alpha1 = a;
                     blend1 = layer.blendMode;
-                    rot1 = layer.rotate ? angleBase * layer.speed : 0f;
+                    rotate1 = layer.rotate;
+                    speed1 = layer.speed;
                     break;
                 }
             }
@@ -68,6 +74,10 @@ public final class UltraSkyPass {
         if (tex0 == 0) {
             return;
         }
+
+        float angleBase = ((timeOfDay + partialTicks) / 24000f) * 6.2831855f;
+        float rot0 = rotate0 ? angleBase * speed0 : 0f;
+        float rot1 = rotate1 ? angleBase * speed1 : 0f;
 
         GL11.glDisable(GL11.GL_BLEND);
         GL11.glDepthMask(false);
@@ -88,13 +98,14 @@ public final class UltraSkyPass {
         }
 
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, vboId);
-        GL20.glEnableVertexAttribArray(0);
-        GL20.glVertexAttribPointer(0, 3, GL11.GL_FLOAT, false, 20, 0L);
-        GL20.glEnableVertexAttribArray(1);
-        GL20.glVertexAttribPointer(1, 2, GL11.GL_FLOAT, false, 20, 12L);
+        GL13.glClientActiveTexture(GL13.GL_TEXTURE0);
+        GL11.glEnableClientState(GL11.GL_VERTEX_ARRAY);
+        GL11.glEnableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
+        GL11.glVertexPointer(3, GL11.GL_FLOAT, 20, 0L);
+        GL11.glTexCoordPointer(2, GL11.GL_FLOAT, 20, 12L);
         GL11.glDrawArrays(GL11.GL_QUADS, 0, 24);
-        GL20.glDisableVertexAttribArray(1);
-        GL20.glDisableVertexAttribArray(0);
+        GL11.glDisableClientState(GL11.GL_TEXTURE_COORD_ARRAY);
+        GL11.glDisableClientState(GL11.GL_VERTEX_ARRAY);
         GL15.glBindBuffer(GL15.GL_ARRAY_BUFFER, 0);
 
         GL13.glActiveTexture(GL13.GL_TEXTURE1);
