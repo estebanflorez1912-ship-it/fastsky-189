@@ -11,9 +11,9 @@ version = "${project.version}+mc${project.minecraft_version}"
 group = project.maven_group
 
 repositories {
-	maven { url 'https://polyfrost.org' }
-	maven { url 'https://polyfrost.org' }
+	maven { url 'https://repo.polyfrost.org/releases' }
 }
+
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
