@@ -25,7 +25,11 @@ dependencies {
 	modCompileOnly("org.polyfrost.oneconfig:1.8.9-ornithe:1.6.1") {
 		transitive = false
 	}
+	compileOnly("org.polyfrost.oneconfig:config:1.6.1") {
+		transitive = false
+	}
 }
+
 
 processResources {
 	inputs.property 'version', version
