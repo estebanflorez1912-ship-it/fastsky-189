@@ -22,8 +22,11 @@ dependencies {
 	mappings ploceus.featherMappings(project.feather_build)
 
 	ploceus.dependOsl(project.osl_version)
-	modCompileOnly "org.polyfrost.oneconfig:1.8.9-ornithe:1.6.1"
-}
+		modCompileOnly("org.polyfrost.oneconfig:1.8.9-ornithe:1.6.1") {
+		transitive = false
+	}
+
+
 
 
 processResources {
