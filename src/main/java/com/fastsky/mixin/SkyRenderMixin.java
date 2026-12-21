@@ -21,7 +21,7 @@ public class SkyRenderMixin {
     private void fastsky$onReload(CallbackInfo ci) {
         FastSkyBootstrap.reload(path -> {
             try {
-                return this.minecraft.getResourceManager().getResource(new Identifier(path)).asInputStream();
+                return this.minecraft.getResourceManager().getResource(new Identifier(path)).getInputStream();
             } catch (Exception e) {
                 return null;
             }
