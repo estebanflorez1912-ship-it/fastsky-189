@@ -4,27 +4,27 @@ import com.fastsky.FastSkyBootstrap;
 import java.io.InputStream;
 import java.lang.reflect.Method;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.render.GameRenderer;
 import net.minecraft.resource.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(GameRenderer.class)
+@Mixin(Minecraft.class)
 public class SkyRenderMixin {
-    @Shadow
-    private Minecraft minecraft;
-
     private InputStream fastsky$open(String path) {
         try {
-            Object resource = this.minecraft.getResourceManager().getResource(new Identifier(path));
+            Minecraft mc = (Minecraft) (Object) this;
+            String clean = path.startsWith("assets/minecraft/")
+                ? path.substring("assets/minecraft/".length())
+                : path;
+            Object resource = mc.getResourceManager().getResource(new Identifier(clean));
             if (resource == null) {
                 return null;
             }
             for (Method m : resource.getClass().getMethods()) {
                 if (m.getParameterCount() == 0 && InputStream.class.isAssignableFrom(m.getReturnType())) {
+                    m.setAccessible(true);
                     return (InputStream) m.invoke(resource);
                 }
             }
@@ -34,13 +34,14 @@ public class SkyRenderMixin {
         }
     }
 
-    @Inject(method = "renderWorld(FJ)V", at = @At("RETURN"))
-    private void fastsky$renderAfterWorld(float tickDelta, long limitTime, CallbackInfo ci) {
-        if (this.minecraft != null && this.minecraft.world != null) {
-            int key = System.identityHashCode(this.minecraft.getResourceManager());
+    @Inject(method = "runGameLoop", at = @At("RETURN"), require = 0)
+    private void fastsky$afterLoop(CallbackInfo ci) {
+        Minecraft mc = (Minecraft) (Object) this;
+        if (mc.world != null) {
+            int key = System.identityHashCode(mc.getResourceManager());
             FastSkyBootstrap.ensureLoaded(key, this::fastsky$open);
-            int timeOfDay = (int) (this.minecraft.world.getTimeOfDay() % 24000L);
-            FastSkyBootstrap.draw(timeOfDay, tickDelta);
+            int timeOfDay = (int) (mc.world.getTimeOfDay() % 24000L);
+            FastSkyBootstrap.draw(timeOfDay, 0f);
         }
     }
 }
